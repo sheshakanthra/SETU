@@ -31,7 +31,8 @@ CREATE TABLE camera (
     storage_type   TEXT,
     retention_days INTEGER,
     status         TEXT DEFAULT 'unknown',
-    last_seen_at   TIMESTAMPTZ
+    last_seen_at   TIMESTAMPTZ,               -- last health-poll check time
+    reachable      BOOLEAN                    -- last health-poll TCP-connect result
 );
 
 CREATE INDEX camera_geom_idx ON camera USING GIST (geom);
@@ -88,3 +89,14 @@ CREATE TABLE alert (
 
 CREATE INDEX alert_camera_idx ON alert (camera_id);
 CREATE INDEX alert_created_at_idx ON alert (created_at);
+
+CREATE TABLE audit_log (
+    seq          SERIAL PRIMARY KEY,
+    ts           TIMESTAMPTZ NOT NULL DEFAULT now(),
+    action       TEXT NOT NULL,
+    detail       JSONB,
+    prev_hash    TEXT,               -- payload_hash of the previous row, NULL for the first row
+    payload_hash TEXT NOT NULL       -- sha256(ts, action, detail, prev_hash) — see api/audit.py
+);
+
+CREATE INDEX audit_log_ts_idx ON audit_log (ts);

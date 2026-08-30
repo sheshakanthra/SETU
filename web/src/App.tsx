@@ -3,8 +3,10 @@ import MapPage from './pages/Map'
 import WallPage from './pages/Wall'
 import AlertsPage from './pages/Alerts'
 import SearchPage from './pages/Search'
+import HealthPage from './pages/Health'
+import AuditPage from './pages/Audit'
 
-type Tab = 'map' | 'wall' | 'alerts' | 'search'
+type Tab = 'map' | 'wall' | 'alerts' | 'search' | 'health' | 'audit'
 
 export default function App() {
   const [tab, setTab] = useState<Tab>('map')
@@ -23,12 +25,20 @@ export default function App() {
         <button onClick={() => setTab('search')} disabled={tab === 'search'}>
           Search
         </button>
+        <button onClick={() => setTab('health')} disabled={tab === 'health'}>
+          Health
+        </button>
+        <button onClick={() => setTab('audit')} disabled={tab === 'audit'}>
+          Audit
+        </button>
       </nav>
       <div style={{ flex: '1 1 auto', minHeight: 0 }}>
         {tab === 'map' && <MapPage />}
         {tab === 'wall' && <WallPage />}
         {tab === 'alerts' && <AlertsPage />}
         {tab === 'search' && <SearchPage />}
+        {tab === 'health' && <HealthPage />}
+        {tab === 'audit' && <AuditPage />}
       </div>
     </div>
   )

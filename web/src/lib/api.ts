@@ -99,3 +99,52 @@ export async function fetchRoute(plate: string, from?: string, to?: string): Pro
   if (!res.ok) throw new Error(`GET /route failed: ${res.status}`)
   return res.json()
 }
+
+export interface WorkerStats {
+  running: boolean
+  transport: string | null
+  frames_processed: number
+  events_emitted: number
+  uptime_sec: number | null
+}
+
+export interface CameraHealth {
+  camera_id: number
+  camera_name: string
+  reachable: boolean | null
+  last_checked_at: string | null
+  worker: WorkerStats | null
+}
+
+export async function fetchCameraHealth(): Promise<CameraHealth[]> {
+  const res = await fetch(`${API_BASE_URL}/health/cameras`)
+  if (!res.ok) throw new Error(`GET /health/cameras failed: ${res.status}`)
+  return res.json()
+}
+
+export interface AuditEntry {
+  seq: number
+  ts: string
+  action: string
+  detail: Record<string, unknown>
+  prev_hash: string | null
+  payload_hash: string
+}
+
+export async function fetchAuditLog(): Promise<AuditEntry[]> {
+  const res = await fetch(`${API_BASE_URL}/audit`)
+  if (!res.ok) throw new Error(`GET /audit failed: ${res.status}`)
+  return res.json()
+}
+
+export interface AuditVerifyResult {
+  valid: boolean
+  checked: number
+  broken_at: number | null
+}
+
+export async function verifyAuditChain(): Promise<AuditVerifyResult> {
+  const res = await fetch(`${API_BASE_URL}/audit/verify`)
+  if (!res.ok) throw new Error(`GET /audit/verify failed: ${res.status}`)
+  return res.json()
+}

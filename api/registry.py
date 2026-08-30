@@ -7,6 +7,7 @@ from fastapi import APIRouter, HTTPException, UploadFile
 from pydantic import BaseModel
 from sqlalchemy import text
 
+import audit
 from adapters import ADAPTER_REGISTRY, StreamDescriptor
 from db import engine
 
@@ -139,6 +140,8 @@ def sync_cameras() -> dict:
                     params,
                 )
                 added += 1
+
+    audit.log_action("registry_sync", {"added": added, "updated": updated, "total": len(cameras)})
     return {"added": added, "updated": updated, "total": len(cameras)}
 
 
