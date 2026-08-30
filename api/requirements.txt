@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+psycopg2-binary
+httpx
+python-multipart
+ultralytics
+lap>=0.5.12
+fast-plate-ocr[onnx]
+fpdf2
