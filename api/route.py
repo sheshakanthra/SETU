@@ -17,6 +17,7 @@ import os
 from fastapi import APIRouter, HTTPException, Query
 from sqlalchemy import text as sqltext
 
+import audit
 from db import DATA_DIR, engine
 from edge.fuzzy import normalize_plate, similarity
 
@@ -126,6 +127,11 @@ def route(
     if not plate_norm:
         raise HTTPException(status_code=422, detail="plate is required")
 
+    # Backstop: treat blank from/to (e.g. an unfilled form field) as unset,
+    # not as a literal empty-string timestamp filter that would match nothing.
+    from_ = from_ or None
+    to = to or None
+
     where = ["plate_text IS NOT NULL"]
     params: dict = {}
     if from_:
@@ -189,5 +195,7 @@ def route(
     polyline = [[h["lng"], h["lat"]] for h in hops]
     for h in hops:
         h["ts_first"] = h["ts_first"].isoformat()
+
+    audit.log_action("route_query", {"plate": plate_norm, "hop_count": len(hops)})
 
     return {"plate_query": plate_norm, "hop_count": len(hops), "hops": hops, "polyline": polyline}

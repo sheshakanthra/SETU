@@ -6,6 +6,7 @@ from fastapi import APIRouter, Response
 from fpdf import FPDF
 from sqlalchemy import text as sqltext
 
+import audit
 from db import engine
 
 router = APIRouter()
@@ -52,6 +53,8 @@ def report_csv(camera_id: int | None = None, since: str | None = None, until: st
         writer.writerow(
             [r.camera_name, r.location, r.plate_text, r.plate_conf, r.vehicle_class, r.ts_first, r.ts_last, r.frames_voted]
         )
+
+    audit.log_action("report_export", {"format": "csv", "row_count": len(rows), "camera_id": camera_id})
 
     return Response(
         content=buf.getvalue(),
@@ -108,6 +111,8 @@ def report_pdf(camera_id: int | None = None, since: str | None = None, until: st
         pdf.ln()
 
     pdf_bytes = bytes(pdf.output())
+
+    audit.log_action("report_export", {"format": "pdf", "row_count": len(rows), "camera_id": camera_id})
 
     return Response(
         content=pdf_bytes,
